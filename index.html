@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Который час? Время, 2 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: fixed 1600x900 slide stage scaled to the screen; text left, clock right */
+  --paper:#EEF5FF; --card:#FFFFFF; --ink:#16224F; --soft:#5B6A9A;
+  --hour:#FF6B35; --minute:#1F7AE0; --sun:#FFC83D; --ok:#18A558; --bad:#E5484D;
+  --display:"Balsamiq Sans","Nunito","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#16224F;overflow:hidden;font-family:var(--body);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:var(--paper);overflow:hidden;border-radius:18px}
+.slide{position:absolute;inset:0 0 84px 0;padding:54px 80px 20px;display:none;flex-direction:column;gap:26px}
+.slide.active{display:flex}
+h1{font-family:var(--display);font-size:104px;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:58px;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+.cols{flex:1;display:grid;grid-template-columns:1fr 560px;gap:50px;align-items:center;min-height:0}
+.cols.wide{grid-template-columns:1fr 620px}
+.stack{display:flex;flex-direction:column;gap:22px}
+.big{font-size:40px;font-weight:700;line-height:1.3}
+.mid{font-size:34px;font-weight:700;line-height:1.3}
+.note{font-size:28px;color:var(--soft);font-weight:700}
+.card{background:var(--card);border-radius:28px;padding:22px 30px;box-shadow:0 6px 0 rgba(22,34,79,.08)}
+.card.h{border-left:14px solid var(--hour)} .card.m{border-left:14px solid var(--minute)} .card.s{border-left:14px solid var(--sun)}
+.ch{color:var(--hour)} .cm{color:var(--minute)} .cok{color:var(--ok)}
+.num{display:inline-flex;width:58px;height:58px;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-family:var(--display);font-size:32px;margin-right:16px;flex:none}
+.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.clockbox{display:flex;flex-direction:column;align-items:center;gap:14px}
+.clockbox svg{width:100%;height:auto;max-height:500px;display:block}
+svg.drag{touch-action:none;cursor:grab}
+.digital{font-family:var(--display);font-size:76px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 46px;font-variant-numeric:tabular-nums;border:6px solid var(--sun)}
+.words{font-size:32px;font-weight:800;color:var(--ok);text-align:center;min-height:42px}
+button{font-family:var(--display);font-size:34px;border:0;border-radius:999px;padding:14px 38px;background:var(--minute);color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(22,34,79,.25)}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(22,34,79,.25)}
+button:focus-visible{outline:5px solid var(--sun);outline-offset:3px}
+button.ghost{background:#fff;color:var(--ink)}
+button.opt{background:#fff;color:var(--ink);font-size:46px;min-width:230px;font-variant-numeric:tabular-nums}
+button.opt.right{background:var(--ok);color:#fff} button.opt.wrong{background:var(--bad);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.fb{font-size:36px;font-weight:800;min-height:50px}
+.fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
+.stars{font-size:40px;letter-spacing:6px;color:var(--sun);-webkit-text-stroke:2px #D99A00;font-family:var(--display)}
+.stars i{font-style:normal;color:#fff}
+.task-tag{align-self:flex-start;background:var(--sun);font-family:var(--display);font-size:28px;border-radius:999px;padding:6px 24px}
+.trio{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:start}
+.trio .card{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.trio svg{width:100%;height:auto}
+.title-slide{justify-content:center}
+.sunbadge{position:absolute;right:90px;top:70px;width:520px}
+/* big clock slide: clock fills the slide, task card sits in the top-right corner */
+.bigclock{position:absolute;left:50%;top:48px;width:720px;margin-left:-360px}
+.bigclock svg{width:100%;height:auto;display:block}
+.bigleft{position:absolute;left:30px;top:30px;bottom:24px;width:390px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.bigleft .fb{font-size:30px;line-height:1.25}
+.bigleft .spacer{flex:1}
+.bigbtns{width:100%;display:flex;flex-direction:column;gap:16px}
+.bigtask{position:absolute;right:24px;top:24px;width:400px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.digital[hidden],.words[hidden]{display:none}
+.bigtask .words{font-size:26px;min-height:0;color:var(--soft)}
+.verdict{display:none;font-family:var(--display);font-size:58px;line-height:1.1;color:#fff;border-radius:28px;padding:12px 30px;box-shadow:0 6px 0 rgba(22,34,79,.18)}
+.verdict.good{display:block;background:var(--ok)} .verdict.bad{display:block;background:var(--bad)}
+.verdict.show{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+#nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:20px}
+#nav button{font-size:28px;padding:8px 28px;box-shadow:none;background:var(--sun);color:var(--ink)}
+#nav button.ghost{background:transparent;color:#fff;border:3px solid rgba(255,255,255,.5)}
+#dots{display:flex;gap:10px} #dots span{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.3)} #dots span.on{background:var(--sun)}
+#count{color:#fff;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:90px;text-align:center}
+/* fly-in */
+@keyframes flyL{from{opacity:0;transform:translateX(-500px) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes flyR{from{opacity:0;transform:translateX(500px) rotate(4deg)}to{opacity:1;transform:none}}
+@keyframes flyU{from{opacity:0;transform:translateY(380px)}to{opacity:1;transform:none}}
+@keyframes flyD{from{opacity:0;transform:translateY(-380px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.2) rotate(-25deg)}to{opacity:1;transform:none}}
+.slide.active .fly{animation:flyL .7s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*.22s)}
+.slide.active .fly.r{animation-name:flyR} .slide.active .fly.u{animation-name:flyU} .slide.active .fly.d{animation-name:flyD} .slide.active .fly.p{animation-name:pop}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.hand-anim{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.slide.active .fly{animation:none}.hand-anim{transition:none}.verdict.show{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide title-slide">
+  <div class="sunbadge fly p" style="--i:2"><div data-clock="600" data-anim="1"></div></div>
+  <p class="task-tag fly d">Математика · 2 класс</p>
+  <h1 class="fly" style="--i:1">Который<br>час?</h1>
+  <p class="big fly u" style="--i:3;max-width:800px">Учимся определять время по часам со стрелками</p>
+</section>
+
+<section class="slide">
+  <h2 class="fly d">Из чего состоят часы</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card s big fly" style="--i:1">Круг с числами называется <b>циферблат</b>. На нём числа от 1 до 12.</div>
+      <div class="card h big fly" style="--i:2"><span class="ch">Короткая стрелка</span> — часовая. Она показывает <b>часы</b>.</div>
+      <div class="card m big fly" style="--i:3"><span class="cm">Длинная стрелка</span> — минутная. Она показывает <b>минуты</b>.</div>
+      <p class="note fly u" style="--i:4">Стрелки всегда идут по кругу в одну сторону: 1, 2, 3…</p>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-clock="130" style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="fly d">Считаем минуты пятёрками</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card m big fly" style="--i:1">От числа до числа длинная стрелка идёт <b class="cm">5 минут</b>.</div>
+      <div class="card s big fly" style="--i:2">Полный круг — это <b>60 минут</b>, или <b>1 час</b>.</div>
+      <div class="row fly u" style="--i:3">
+        <button id="plus5">+ 5 минут</button>
+        <button id="reset5" class="ghost">Сначала</button>
+      </div>
+      <p class="mid fly u" style="--i:4">Прошло: <b class="cm" id="passed">0 минут</b></p>
+    </div>
+    <div class="clockbox fly r" style="--i:1">
+      <div id="stepClock" style="width:100%"></div>
+      <div class="digital" id="stepDigital">2:00</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="fly d">Читаем время по шагам</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card h mid fly row" style="--i:1"><span class="num">1</span><span style="flex:1">Смотрим на <b class="ch">короткую</b> стрелку. Она прошла число 4 и ещё не дошла до 5. Значит, <b>4 часа</b>.</span></div>
+      <div class="card m mid fly row" style="--i:3"><span class="num">2</span><span style="flex:1">Смотрим на <b class="cm">длинную</b> стрелку. Она на числе 4. Считаем: 5, 10, 15, <b>20 минут</b>.</span></div>
+      <div class="card s mid fly row" style="--i:5"><span class="num">3</span><span style="flex:1">Говорим: <b>четыре часа двадцать минут</b>. Пишем: <b>4:20</b>.</span></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1">
+      <div data-clock="260" data-min="1" style="width:100%"></div>
+      <div class="digital fly p" style="--i:6">4:20</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="fly d">Одно время — разные слова</h2>
+  <div class="trio">
+    <div class="card fly" style="--i:1"><div data-clock="135" data-sector="0,15" style="width:76%"></div><div class="digital" style="font-size:54px">2:15</div><p class="mid">четверть третьего</p><p class="note">прошла четверть часа</p></div>
+    <div class="card fly u" style="--i:2"><div data-clock="150" data-sector="0,30" style="width:76%"></div><div class="digital" style="font-size:54px">2:30</div><p class="mid">половина третьего</p><p class="note">прошла половина часа</p></div>
+    <div class="card fly r" style="--i:3"><div data-clock="165" data-sector="45,60" style="width:76%"></div><div class="digital" style="font-size:54px">2:45</div><p class="mid">без четверти три</p><p class="note">до трёх осталась четверть</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="task-tag fly d">Тренажёр</p>
+  <h2 class="fly">Покрути стрелки пальцем</h2>
+  <div class="cols wide">
+    <div class="stack">
+      <div class="card m big fly" style="--i:1">Веди <b class="cm">длинную</b> стрелку по кругу и смотри, как меняются минуты.</div>
+      <div class="card h big fly" style="--i:2">Когда длинная стрелка проходит 12, <b class="ch">короткая</b> переходит к следующему часу.</div>
+      <div class="row fly u" style="--i:3"><div class="digital" id="freeDigital">3:00</div></div>
+      <p class="words fly u" id="freeWords" style="--i:4;text-align:left"></p>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div id="freeClock" style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide" id="bigTask">
+  <div class="bigclock fly p" style="--i:1"><div id="bigSlot"></div></div>
+  <div class="bigleft">
+    <p class="task-tag fly d">Большие часы</p>
+    <span class="stars" id="bigStars"></span>
+    <div class="verdict" id="bigVerdict" role="status"></div>
+    <p class="fb" id="bigFb"></p>
+    <div class="spacer"></div>
+    <div class="bigbtns fly u" style="--i:3"><button id="bigCheck">Проверить</button><button id="bigNext" class="ghost">Дальше</button></div>
+  </div>
+  <div class="bigtask card s fly r" style="--i:2">
+    <p class="note">Задание <span id="bigNum"></span></p>
+    <p class="mid">Поставь на часах</p>
+    <div class="digital" id="bigTarget"></div>
+    <p class="words" id="bigWords"></p>
+  </div>
+</section>
+
+<section class="slide" id="showTask">
+  <div class="bigclock fly p" style="--i:1"><div id="showSlot"></div></div>
+  <div class="bigleft">
+    <p class="task-tag fly d">Покажи время</p>
+    <p class="mid fly" style="--i:2">Поверни стрелки и покажи время на часах.</p>
+    <div class="digital" id="showDigital" hidden></div>
+    <p class="words" id="showWords" style="text-align:left" hidden></p>
+    <div class="spacer"></div>
+    <div class="bigbtns fly u" style="--i:3"><button id="showBtn" class="ghost">Показать время</button></div>
+  </div>
+</section>
+
+<section class="slide" data-task="set">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Задание 1 · Поставь стрелки</p><span class="stars" data-stars></span></div>
+  <div class="cols wide">
+    <div class="stack">
+      <p class="big fly" style="--i:1" data-text></p>
+      <div class="row fly" style="--i:2"><div class="digital" data-target></div></div>
+      <div class="row fly u" style="--i:3"><button data-check>Проверить</button><button class="ghost" data-next>Дальше</button></div>
+      <p class="fb" data-fb></p>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-slot style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-task="read">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Задание 2 · Который час?</p><span class="stars" data-stars></span></div>
+  <div class="cols wide">
+    <div class="stack">
+      <p class="big fly" style="--i:1">Посмотри на часы и выбери верное время.</p>
+      <div class="row fly u" style="--i:2" data-opts></div>
+      <p class="fb" data-fb></p>
+      <div class="row"><button class="ghost" data-next>Дальше</button></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-slot style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-task="pass">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Задание 3 · Сколько минут прошло?</p><span class="stars" data-stars></span></div>
+  <div class="cols wide">
+    <div class="stack">
+      <p class="big fly" style="--i:1" data-text></p>
+      <div class="row fly u" style="--i:2" data-opts></div>
+      <p class="fb" data-fb></p>
+      <div class="row"><button class="ghost" data-next>Дальше</button></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-slot style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="fly d">Что мы узнали</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card h mid fly" style="--i:1"><span class="ch">Короткая</span> стрелка показывает часы.</div>
+      <div class="card m mid fly r" style="--i:2"><span class="cm">Длинная</span> стрелка показывает минуты.</div>
+      <div class="card s mid fly" style="--i:3">От числа до числа — 5 минут. В часе 60 минут.</div>
+      <div class="card mid fly r" style="--i:4">Вопрос на дом: во сколько ты ложишься спать? Поставь это время на часах.</div>
+    </div>
+    <div class="clockbox fly p" style="--i:2">
+      <div id="homeClock" style="width:100%"></div>
+      <div class="digital" id="homeDigital">9:00</div>
+    </div>
+  </div>
+</section>
+
+<div id="nav">
+  <button id="prev" class="ghost" aria-label="Предыдущий слайд">◀ Назад</button>
+  <div id="dots"></div>
+  <span id="count"></span>
+  <button id="full" class="ghost">На весь экран</button>
+  <button id="next" aria-label="Следующий слайд">Вперёд ▶</button>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function pt(min,r){var a=(min*6-90)*Math.PI/180;return [r*Math.cos(a),r*Math.sin(a)];}
+function fmt(T){var h=Math.floor(T/60)%12||12,m=T%60;return h+":"+(m<10?"0":"")+m;}
+var GEN=["первого","второго","третьего","четвёртого","пятого","шестого","седьмого","восьмого","девятого","десятого","одиннадцатого","двенадцатого"];
+var NOM=["час","два","три","четыре","пять","шесть","семь","восемь","девять","десять","одиннадцать","двенадцать"];
+function hWord(h){return h+(h===1?" час":h<5?" часа":" часов");}
+function words(T){
+  var h=Math.floor(T/60)%12||12,m=T%60,nx=h%12; // nx = index of next hour
+  if(m===0)return "ровно "+hWord(h);
+  var s=hWord(h)+" "+m+" минут";
+  if(m===15)s+=" · четверть "+GEN[nx];
+  if(m===30)s+=" · половина "+GEN[nx];
+  if(m===45)s+=" · без четверти "+NOM[nx];
+  return s;
+}
+function sectorPath(a,b,r){
+  if(b-a>=60)return "M0,"+(-r)+"A"+r+","+r+" 0 1 1 -0.01,"+(-r)+"Z";
+  var p=pt(a,r),q=pt(b,r);return "M0,0L"+p[0]+","+p[1]+"A"+r+","+r+" 0 "+((b-a)>30?1:0)+" 1 "+q[0]+","+q[1]+"Z";
+}
+/* Clock: opts {T, drag, minutes, sector:[a,b], anim, onChange} */
+function Clock(host,opts){
+  opts=opts||{};var self=this;this.T=opts.T||0;this.opts=opts;
+  var s='<svg viewBox="-285 -285 570 570" xmlns="'+NS+'" role="img" aria-label="Часы">';
+  s+='<circle r="236" fill="#D98A00"/><circle r="228" fill="#FFC83D"/><circle r="208" fill="#fff"/>';
+  s+='<path class="sec" fill="#1F7AE0" opacity=".28" d=""/>';
+  for(var i=0;i<60;i++){var big=i%5===0,a=pt(i,big?178:190),b=pt(i,201);
+    s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(big?"#16224F":"#9AA6C8")+'" stroke-width="'+(big?6:3)+'" stroke-linecap="round"/>';}
+  for(var h=1;h<=12;h++){var p=pt(h*5,148);
+    s+='<text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="central" font-family="Balsamiq Sans,Nunito,sans-serif" font-weight="700" font-size="46" fill="#16224F">'+h+'</text>';}
+  s+='<g class="mins">';
+  for(var k=1;k<=12;k++){var q=pt(k*5,262);
+    s+='<text data-k="'+k+'" x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-weight="800" font-size="28" fill="#1F7AE0">'+(k*5)+'</text>';}
+  s+='</g>';
+  s+='<g class="hh'+(opts.anim?' hand-anim':'')+'"><line x1="0" y1="18" x2="0" y2="-104" stroke="#FF6B35" stroke-width="17" stroke-linecap="round"/><line data-hand="h" x1="0" y1="24" x2="0" y2="-120" stroke="transparent" stroke-width="54" stroke-linecap="round"/></g>';
+  s+='<g class="mh'+(opts.anim?' hand-anim':'')+'"><line x1="0" y1="24" x2="0" y2="-172" stroke="#1F7AE0" stroke-width="11" stroke-linecap="round"/><line data-hand="m" x1="0" y1="-70" x2="0" y2="-200" stroke="transparent" stroke-width="54" stroke-linecap="round"/></g>';
+  s+='<circle r="15" fill="#16224F"/><circle r="6" fill="#FFC83D"/></svg>';
+  host.innerHTML=s;this.svg=host.firstChild;
+  this.hh=this.svg.querySelector(".hh");this.mh=this.svg.querySelector(".mh");this.sec=this.svg.querySelector(".sec");
+  this.mins=this.svg.querySelector(".mins");
+  if(!opts.minutes)this.mins.style.display="none";
+  this.rot=this.T; // unwrapped minutes for smooth animation
+  if(opts.drag)this.enableDrag();
+  this.render();
+}
+Clock.prototype.render=function(){
+  var m=this.T%60;
+  if(this.opts.anim){this.mh.style.transform="rotate("+(this.rot*6)+"deg)";this.hh.style.transform="rotate("+(this.rot/2)+"deg)";}
+  else{this.mh.setAttribute("transform","rotate("+(m*6)+")");this.hh.setAttribute("transform","rotate("+(this.T/2)+")");}
+  var sc=this.opts.sector;this.sec.setAttribute("d",sc&&sc[1]>sc[0]?sectorPath(sc[0],sc[1],205):"");
+};
+Clock.prototype.set=function(T){var d=T-this.T;this.T=((T%720)+720)%720;this.rot+=d;this.render();if(this.opts.onChange)this.opts.onChange(this.T);};
+Clock.prototype.enableDrag=function(){
+  var self=this,svg=this.svg,which=null;svg.classList.add("drag");
+  function ang(e){var r=svg.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    var a=Math.atan2(dx,-dy)*180/Math.PI;return (a+360)%360;}
+  function diff(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}
+  function move(e){
+    var a=ang(e),T=self.T,m=T%60,h=Math.floor(T/60);
+    if(which==="m"){var nm=(Math.round(a/30)*5)%60,d=nm-m;if(d>30)h--;else if(d<-30)h++;T=h*60+nm;}
+    else{var nh=Math.round(a/30-m/60);T=nh*60+m;}
+    T=((T%720)+720)%720;if(T!==self.T){self.T=T;self.rot=T;self.render();if(self.opts.onChange)self.opts.onChange(T);}
+  }
+  svg.addEventListener("pointerdown",function(e){
+    var t=e.target.getAttribute&&e.target.getAttribute("data-hand");
+    if(!t){var a=ang(e);t=diff(a,(self.T%60)*6)<=diff(a,self.T/2)?"m":"h";}
+    which=t;try{svg.setPointerCapture(e.pointerId);}catch(x){}
+    e.preventDefault();move(e);
+  });
+  svg.addEventListener("pointermove",function(e){if(which){e.preventDefault();move(e);}});
+  function up(){which=null;}
+  svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+};
+
+/* sounds (only after a tap) */
+var ac=null;
+function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  var notes=ok?[660,880,1320]:[220,196];notes.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();
+    o.type=ok?"sine":"triangle";o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+    var t=ac.currentTime+i*.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);
+    o.start(t);o.stop(t+.4);});}catch(e){}}
+
+/* static clocks */
+Array.prototype.forEach.call(document.querySelectorAll("[data-clock]"),function(el){
+  var sc=el.getAttribute("data-sector");
+  new Clock(el,{T:+el.getAttribute("data-clock"),minutes:el.hasAttribute("data-min"),sector:sc?sc.split(",").map(Number):null});
+});
+
+/* +5 minutes slide */
+(function(){
+  var passed=0,c=new Clock(document.getElementById("stepClock"),{T:120,minutes:true,anim:true,sector:[0,0]});
+  function show(){
+    c.opts.sector=[0,passed];
+    Array.prototype.forEach.call(c.mins.children,function(t){var k=+t.getAttribute("data-k");
+      t.style.opacity=k*5<=passed?1:.18;t.setAttribute("font-size",k*5===passed?36:28);});
+    c.set(120+passed);
+    document.getElementById("passed").textContent=passed+" минут"+(passed===60?" = 1 час":"");
+    document.getElementById("stepDigital").textContent=fmt(120+passed);
+    document.getElementById("plus5").disabled=passed>=60;
+  }
+  document.getElementById("plus5").addEventListener("click",function(){if(passed<60){passed+=5;show();beep(true);}});
+  document.getElementById("reset5").addEventListener("click",function(){passed=0;c.T=120;c.rot=120;show();});
+  show();
+})();
+
+/* free trainer + homework clock */
+(function(){
+  var d=document.getElementById("freeDigital"),w=document.getElementById("freeWords");
+  function upd(T){d.textContent=fmt(T);w.textContent=words(T);}
+  new Clock(document.getElementById("freeClock"),{T:180,drag:true,minutes:true,onChange:upd});upd(180);
+  var hd=document.getElementById("homeDigital");
+  new Clock(document.getElementById("homeClock"),{T:540,drag:true,onChange:function(T){hd.textContent=fmt(T);}});
+})();
+
+/* big clock slide: the child sets the hands, then gets a verdict */
+(function(){
+  var R=[180,390,555,705,140,470,5,275],i=0,score=0,tried=false,solved=false,clock;
+  function $(id){return document.getElementById(id);}
+  var slot=$("bigSlot"),ver=$("bigVerdict"),fb=$("bigFb"),stars=$("bigStars"),next=$("bigNext"),check=$("bigCheck");
+  function drawStars(){var s="";for(var k=0;k<R.length;k++)s+=k<score?"★":"<i>★</i>";stars.innerHTML=s;}
+  function clear(){ver.className="verdict";ver.textContent="";fb.className="fb";fb.textContent="";}
+  function verdict(ok,msg){
+    ver.className="verdict";void ver.offsetWidth;
+    ver.className="verdict show "+(ok?"good":"bad");ver.textContent=ok?"✓ Верно!":"✗ Неверно";
+    fb.className="fb "+(ok?"good":"bad");fb.textContent=msg;beep(ok);
+  }
+  function round(){
+    tried=false;solved=false;clear();next.disabled=true;check.disabled=false;next.textContent="Дальше";
+    $("bigNum").textContent=(i+1)+" из "+R.length;$("bigTarget").textContent=fmt(R[i]);$("bigWords").textContent=words(R[i]);
+    clock=new Clock(slot,{T:600,drag:true,onChange:function(){if(!solved)clear();}});
+    clock.svg.setAttribute("viewBox","-245 -245 490 490"); // no minute ring here, so the face can be bigger
+  }
+  check.addEventListener("click",function(){
+    var T=clock.T%720,t=R[i]%720;
+    if(T===t){
+      solved=true;if(!tried){score++;drawStars();}
+      clock.svg.style.pointerEvents="none";check.disabled=true;next.disabled=false;
+      next.textContent=i===R.length-1?"Ещё раз":"Дальше";
+      verdict(true,"На часах "+fmt(t)+".");
+    }else{
+      tried=true;var hm=T%60===t%60,hh=Math.floor(T/60)===Math.floor(t/60);
+      verdict(false,hm?"Минуты верные. Проверь короткую стрелку.":hh?"Час верный. Проверь длинную стрелку.":"Сейчас на часах "+fmt(T)+". Попробуй ещё раз.");
+    }
+  });
+  next.addEventListener("click",function(){
+    if(i===R.length-1){i=0;score=0;drawStars();}else i++;
+    round();});
+  drawStars();round();
+})();
+
+/* free big clock with no time shown: the child shows a time, the teacher can reveal it */
+(function(){
+  var d=document.getElementById("showDigital"),w=document.getElementById("showWords"),btn=document.getElementById("showBtn"),open=false;
+  function draw(){d.hidden=w.hidden=!open;btn.textContent=open?"Скрыть время":"Показать время";
+    if(open){d.textContent=fmt(c.T);w.textContent=words(c.T);}}
+  var c=new Clock(document.getElementById("showSlot"),{T:600,drag:true,onChange:function(){if(open){open=false;draw();}}});
+  c.svg.setAttribute("viewBox","-245 -245 490 490");
+  btn.addEventListener("click",function(){open=!open;draw();});
+  draw();
+})();
+
+/* tasks */
+var PRAISE=["Верно!","Молодец!","Отлично!","Правильно!","Так держать!"];
+var DATA={
+  set:[{t:420,text:"Петя просыпается в 7 часов утра."},{t:510,text:"Уроки начинаются в 8 часов 30 минут."},
+       {t:615,text:"Большая перемена — в 10 часов 15 минут."},{t:105,text:"Обед в школьной столовой — в 1 час 45 минут."},
+       {t:260,text:"Кружок рисования начинается в 4 часа 20 минут."},{t:570,text:"Пора спать — половина десятого."}],
+  read:[{t:180,o:[180,15,720]},{t:390,o:[330,390,450]},{t:555,o:[195,555,585]},
+        {t:705,o:[705,585,660]},{t:145,o:[325,145,205]},{t:350,o:[350,610,410]}],
+  pass:[{a:120,b:135,o:[3,15,30]},{a:300,b:330,o:[6,25,30]},{a:490,b:510,o:[20,10,4]},
+        {a:80,b:120,o:[8,40,20]},{a:245,b:290,o:[45,9,50]}]
+};
+function initTask(sec){
+  var kind=sec.getAttribute("data-task"),R=DATA[kind],i=0,score=0,done=false;
+  var slot=sec.querySelector("[data-slot]"),fb=sec.querySelector("[data-fb]"),stars=sec.querySelector("[data-stars]"),
+      next=sec.querySelector("[data-next]"),opts=sec.querySelector("[data-opts]"),text=sec.querySelector("[data-text]"),clock;
+  function drawStars(){var s="";for(var k=0;k<R.length;k++)s+=k<score?"★":"<i>★</i>";stars.innerHTML=s;}
+  function say(ok,msg){fb.className="fb "+(ok?"good":"bad");fb.textContent=msg;beep(ok);}
+  function win(msg){if(!done){done=true;score++;drawStars();}say(true,msg);next.disabled=false;
+    next.textContent=i===R.length-1?"Ещё раз":"Дальше";}
+  function round(){
+    var r=R[i];done=false;fb.textContent="";fb.className="fb";next.disabled=true;next.textContent="Дальше";
+    if(kind==="set"){
+      text.textContent=r.text;sec.querySelector("[data-target]").textContent=fmt(r.t);
+      clock=new Clock(slot,{T:600,drag:true});
+    }else if(kind==="read"){
+      clock=new Clock(slot,{T:r.t});buildOpts(r.o.map(function(v){return {label:fmt(v),ok:v===r.t};}),function(){return "Это "+fmt(r.t)+" — "+words(r.t).split(" · ")[0]+".";});
+    }else{
+      text.innerHTML="Было <b>"+fmt(r.a)+"</b>, стало <b>"+fmt(r.b)+"</b>. Сколько минут шла длинная стрелка?";
+      var s=r.a%60,e=s+(r.b-r.a);clock=new Clock(slot,{T:r.b,minutes:true,sector:[s,e]});
+      buildOpts(r.o.map(function(v){return {label:v+" мин",ok:v===r.b-r.a};}),function(){return "Считаем пятёрками: прошло "+(r.b-r.a)+" минут.";});
+    }
+  }
+  function buildOpts(list,explain){
+    opts.innerHTML="";
+    list.forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o.label;
+      b.addEventListener("click",function(){
+        if(o.ok){b.classList.add("right");Array.prototype.forEach.call(opts.children,function(x){x.disabled=true;});
+          win(PRAISE[(i+score)%PRAISE.length]+" "+explain());}
+        else{b.classList.add("wrong");b.disabled=true;done=true;say(false,"Пока нет. Посмотри ещё раз на стрелки.");}
+      });opts.appendChild(b);});
+  }
+  var check=sec.querySelector("[data-check]");
+  if(check)check.addEventListener("click",function(){
+    var r=R[i],T=clock.T%720,t=r.t%720;
+    if(T===t){win(PRAISE[(i+score)%PRAISE.length]+" На часах "+fmt(r.t)+".");}
+    else{var hm=T%60===t%60,hh=Math.floor(T/60)===Math.floor(t/60);done=true;
+      say(false,hm?"Минуты верные. Проверь короткую стрелку.":hh?"Час верный. Проверь длинную стрелку.":"Пока нет. Сейчас на часах "+fmt(T)+".");}
+  });
+  next.addEventListener("click",function(){
+    if(i===R.length-1){i=0;score=0;drawStars();}else i++;
+    round();});
+  drawStars();round();
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-task]"),initTask);
+
+/* slides */
+var slides=document.querySelectorAll(".slide"),cur=0,dots=document.getElementById("dots"),count=document.getElementById("count");
+for(var k=0;k<slides.length;k++)dots.appendChild(document.createElement("span"));
+function go(n){
+  cur=Math.max(0,Math.min(slides.length-1,n));
+  for(var j=0;j<slides.length;j++){slides[j].classList.toggle("active",j===cur);dots.children[j].classList.toggle("on",j===cur);}
+  count.textContent=(cur+1)+" / "+slides.length;
+  document.getElementById("prev").disabled=cur===0;document.getElementById("next").disabled=cur===slides.length-1;
+}
+document.getElementById("prev").addEventListener("click",function(){go(cur-1);});
+document.getElementById("next").addEventListener("click",function(){go(cur+1);});
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){if(e.target.tagName!=="BUTTON"||e.key!==" "){go(cur+1);}}
+  if(e.key==="ArrowLeft"||e.key==="PageUp")go(cur-1);});
+document.getElementById("full").addEventListener("click",function(){
+  try{if(document.fullscreenElement)document.exitFullscreen();else{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}});
+var stage=document.getElementById("stage");
+function fit(){var s=Math.min(window.innerWidth/1600,window.innerHeight/900);stage.style.transform="translate(-50%,-50%) scale("+s+")";}
+window.addEventListener("resize",fit);fit();go(0);
+})();
+</script>
+<!-- tg-channel-link -->
+<style id="tg-channel-style">
+#tg-channel{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:#229ED9;color:#fff !important;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-decoration:none !important;box-shadow:0 2px 8px rgba(0,0,0,.22);opacity:.93;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#tg-channel:hover{opacity:1}
+#tg-channel svg{width:18px;height:18px;flex:none}
+@media print{#tg-channel{display:none}}
+</style>
+<a id="tg-channel" href="https://t.me/dlya_nachalnih_klassov" target="_blank" rel="noopener" aria-label="Telegram-канал t.me/dlya_nachalnih_klassov"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#229ED9" d="M5.4 11.6l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.8z"/></svg>Telegram-канал</a>
+<!-- /tg-channel-link -->
+
+</body>
+</html>

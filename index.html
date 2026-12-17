@@ -84,6 +84,31 @@ button:disabled{opacity:.55;cursor:default}
 .slide.active .fly.r{animation-name:flyR} .slide.active .fly.u{animation-name:flyU} .slide.active .fly.d{animation-name:flyD} .slide.active .fly.p{animation-name:pop}
 @keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 .hand-anim{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+/* сутки: полдень, полночь, день и ночь */
+.clockwrap{position:relative;width:100%}
+#noonClock{width:430px;margin:0 auto}
+#noonClock svg{width:100%;height:auto;display:block}
+.skybadge{position:absolute;right:-6px;top:-6px;width:136px;height:136px;border-radius:50%;border:7px solid #fff;box-shadow:0 6px 0 rgba(22,34,79,.15);display:flex;align-items:center;justify-content:center;transition:background-color .45s}
+.skybadge svg{width:86px;height:86px}
+.dn{flex:1;display:grid;grid-template-columns:1fr 430px 1fr;gap:22px;align-items:stretch;min-height:0}
+.dncard{border-radius:28px;padding:16px 22px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.dncard.night{background:#16224F;color:#fff} .dncard.day{background:#DDF1FF}
+.dncard .lbl{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:40px}
+.dncard .lbl svg{width:58px;height:58px}
+.dncard .mini{width:262px} .dncard .mini svg{width:100%;height:auto;display:block}
+.dncard .digital{font-size:58px;padding:0 34px}
+.dncard .say{font-size:36px;font-weight:800}
+.dncard .scene{font-size:28px;font-weight:700;opacity:.85}
+.dncard.night .say{color:var(--sun)} .dncard.day .say{color:var(--hour)}
+.dnmid{display:flex;flex-direction:column;justify-content:center;gap:22px;text-align:center}
+.dnmid .eq{font-family:var(--display);font-size:60px;line-height:1.1;white-space:nowrap;margin-top:6px}
+.strip{position:relative;height:46px;border-radius:23px;margin:4px 0 64px;background:linear-gradient(90deg,#16224F 0%,#2E3F7A 16%,#8FD3FF 30%,#BFE7FF 50%,#8FD3FF 68%,#F2A65A 78%,#2E3F7A 88%,#16224F 100%)}
+.strip .tk{position:absolute;top:52px;transform:translateX(-50%);font-size:22px;font-weight:800;color:var(--soft);white-space:nowrap;text-align:center;line-height:1.1}
+.strip .mk{position:absolute;top:-9px;width:28px;height:64px;margin-left:-14px;border-radius:14px;background:var(--hour);border:5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:left .25s}
+button.opt.sm{font-size:31px;min-width:0;padding:12px 24px}
+.qset{display:flex;gap:12px;flex-wrap:wrap}
+.qset button{font-size:26px;padding:10px 22px;background:#fff;color:var(--ink)}
+.qset button.n{background:var(--ink);color:#fff}
 @media (prefers-reduced-motion:reduce){.slide.active .fly{animation:none}.hand-anim{transition:none}.verdict.show{animation:none}}
 </style>
 </head>
@@ -237,13 +262,112 @@ button:disabled{opacity:.55;cursor:default}
 </section>
 
 <section class="slide">
+  <h2 class="fly d">Сутки: полдень и полночь</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card s mid fly" style="--i:1">В сутках <b>24 часа</b>. За сутки короткая стрелка обходит циферблат <b>два раза</b>.</div>
+      <div class="card h mid fly" style="--i:2"><b>Полдень</b> — 12 часов дня, <b>12:00</b>. Солнце выше всего, прошла половина дня.</div>
+      <div class="card m mid fly" style="--i:3"><b>Полночь</b> — 12 часов ночи, <b>0:00</b>. Середина ночи — начинаются новые сутки.</div>
+      <div class="row fly u" style="--i:4"><button id="noonBtn">Полдень</button><button id="midBtn" class="ghost">Полночь</button></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1">
+      <div class="clockwrap"><div id="noonClock"></div><div class="skybadge" id="noonSky"></div></div>
+      <div class="digital" id="noonDigital">12:00</div>
+      <p class="words" id="noonWords">полдень</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="fly d">1 час ночи и 13:00 — в чём разница?</h2>
+  <div class="dn">
+    <div class="dncard night fly" style="--i:1">
+      <div class="lbl"><span data-icon="moon"></span>Ночь</div>
+      <div class="mini" data-clock="60"></div>
+      <div class="digital">1:00</div>
+      <p class="say">1 час ночи</p>
+      <p class="scene">Темно. Все спят.</p>
+    </div>
+    <div class="dnmid">
+      <div class="card s mid fly u" style="--i:2">Стрелки стоят <b>одинаково</b>, а время суток — <b>разное</b>!</div>
+      <div class="card h mid fly u" style="--i:3">После полудня считаем дальше: 13, 14, 15…<div class="eq ch">1 + 12 = 13</div></div>
+      <p class="note fly u" style="--i:4">Ночью: 1:00, 2:00…<br>Днём: 13:00, 14:00…</p>
+    </div>
+    <div class="dncard day fly r" style="--i:1">
+      <div class="lbl"><span data-icon="sun"></span>День</div>
+      <div class="mini" data-clock="60"></div>
+      <div class="digital">13:00</div>
+      <p class="say">1 час дня</p>
+      <p class="scene">Час после полудня. Дети обедают.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Тренажёр</p></div>
+  <div class="cols wide">
+    <div class="stack" style="gap:18px">
+      <h2 class="fly">Сутки на часах</h2>
+      <p class="mid fly" style="--i:1">Крути стрелки по кругу. Пройдёт <b>полдень</b> — счёт пойдёт дальше: 13, 14, 15… Два круга — это целые <b>сутки</b>.</p>
+      <div class="row fly u" style="--i:2"><div class="digital" id="dayDigital">0:00</div></div>
+      <p class="words fly u" id="dayWords" style="--i:2;text-align:left">полночь</p>
+      <div class="strip fly u" id="dayStrip" style="--i:3"><span class="mk" id="dayMark"></span></div>
+      <div class="qset fly u" style="--i:4"><button class="n" data-q="0">Полночь 0:00</button><button class="n" data-q="60">1:00</button><button data-q="720">Полдень 12:00</button><button data-q="780">13:00</button></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div class="clockwrap"><div id="dayClock"></div><div class="skybadge" id="daySky"></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-task="ampm">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Задание 4 · День или ночь?</p><span class="stars" data-stars></span></div>
+  <div class="cols wide">
+    <div class="stack">
+      <p class="big fly" style="--i:1" data-text></p>
+      <p class="mid fly" style="--i:2">Какое время показывают часы? Выбери.</p>
+      <div class="row fly u" style="--i:2" data-opts></div>
+      <p class="fb" data-fb></p>
+      <div class="row"><button class="ghost" data-next>Дальше</button></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-slot style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-task="say">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Задание 5 · Как сказать?</p><span class="stars" data-stars></span></div>
+  <div class="cols wide">
+    <div class="stack">
+      <div class="row fly" style="--i:1"><p class="big">На электронных часах</p><div class="digital" data-target></div></div>
+      <p class="mid fly" style="--i:2">Как сказать правильно?</p>
+      <div class="row fly u" style="--i:2" data-opts></div>
+      <p class="fb" data-fb></p>
+      <div class="row"><button class="ghost" data-next>Дальше</button></div>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-slot style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-task="set24">
+  <div class="row" style="justify-content:space-between"><p class="task-tag fly d">Задание 6 · Поставь стрелки</p><span class="stars" data-stars></span></div>
+  <div class="cols wide">
+    <div class="stack">
+      <p class="big fly" style="--i:1" data-text></p>
+      <div class="row fly" style="--i:2"><div class="digital" data-target></div></div>
+      <div class="row fly u" style="--i:3"><button data-check>Проверить</button><button class="ghost" data-next>Дальше</button></div>
+      <p class="fb" data-fb></p>
+    </div>
+    <div class="clockbox fly r" style="--i:1"><div data-slot style="width:100%"></div></div>
+  </div>
+</section>
+
+<section class="slide">
   <h2 class="fly d">Что мы узнали</h2>
   <div class="cols">
     <div class="stack">
       <div class="card h mid fly" style="--i:1"><span class="ch">Короткая</span> стрелка показывает часы.</div>
       <div class="card m mid fly r" style="--i:2"><span class="cm">Длинная</span> стрелка показывает минуты.</div>
       <div class="card s mid fly" style="--i:3">От числа до числа — 5 минут. В часе 60 минут.</div>
-      <div class="card mid fly r" style="--i:4">Вопрос на дом: во сколько ты ложишься спать? Поставь это время на часах.</div>
+      <div class="card h mid fly" style="--i:4">Полдень — 12:00, полночь — 0:00. После полудня: 1 час дня = 13:00.</div>
+      <div class="card mid fly r" style="--i:5">Вопрос на дом: во сколько ты ложишься спать? Поставь это время на часах.</div>
     </div>
     <div class="clockbox fly p" style="--i:2">
       <div id="homeClock" style="width:100%"></div>
@@ -279,6 +403,22 @@ function words(T){
   if(m===45)s+=" · без четверти "+NOM[nx];
   return s;
 }
+/* сутки: 24-часовое время */
+function fmt24(T){T=((T%1440)+1440)%1440;var h=Math.floor(T/60),m=T%60;return h+":"+(m<10?"0":"")+m;}
+function part(h24){return h24<4?"ночи":h24<12?"утра":h24<18?"дня":"вечера";} /* вечер — с 18:00 */
+function words24(T){T=((T%1440)+1440)%1440;var h=Math.floor(T/60),m=T%60;
+  if(T===0)return "полночь";if(T===720)return "полдень";
+  if(h===0)return "0 часов "+m+" минут ночи";
+  return hWord(h%12||12)+(m?" "+m+" минут":"")+" "+part(h);}
+function isDay(T){T=((T%1440)+1440)%1440;return T>=360&&T<1080;}
+var SUN='<svg viewBox="-50 -50 100 100" aria-hidden="true"><g stroke="#FFB800" stroke-width="7" stroke-linecap="round">'+
+  [0,45,90,135,180,225,270,315].map(function(a){var r=a*Math.PI/180;return '<line x1="'+(30*Math.cos(r)).toFixed(1)+'" y1="'+(30*Math.sin(r)).toFixed(1)+'" x2="'+(44*Math.cos(r)).toFixed(1)+'" y2="'+(44*Math.sin(r)).toFixed(1)+'"/>';}).join("")+
+  '</g><circle r="22" fill="#FFC83D" stroke="#FFB800" stroke-width="4"/></svg>';
+var MOON='<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M12,-38 A40,40 0 1 0 38,14 A30,30 0 1 1 12,-38Z" fill="#FFE27A" stroke="#F2C230" stroke-width="3"/>'+
+  '<circle cx="-30" cy="-30" r="3.5" fill="#fff"/><circle cx="34" cy="-36" r="2.5" fill="#fff"/><circle cx="-38" cy="20" r="2.5" fill="#fff"/></svg>';
+function skyColor(T){var l=(1-Math.cos(2*Math.PI*(((T%1440)+1440)%1440)/1440))/2,a=[22,34,79],b=[143,211,255];
+  return "rgb("+a.map(function(v,i){return Math.round(v+(b[i]-v)*l);}).join(",")+")";}
+function setSky(el,T){el.style.backgroundColor=skyColor(T);el.innerHTML=isDay(T)?SUN:MOON;}
 function sectorPath(a,b,r){
   if(b-a>=60)return "M0,"+(-r)+"A"+r+","+r+" 0 1 1 -0.01,"+(-r)+"Z";
   var p=pt(a,r),q=pt(b,r);return "M0,0L"+p[0]+","+p[1]+"A"+r+","+r+" 0 "+((b-a)>30?1:0)+" 1 "+q[0]+","+q[1]+"Z";
@@ -377,6 +517,32 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-clock]"),function(
   new Clock(document.getElementById("homeClock"),{T:540,drag:true,onChange:function(T){hd.textContent=fmt(T);}});
 })();
 
+/* иконки солнца и луны */
+Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"),function(el){el.innerHTML=el.getAttribute("data-icon")==="sun"?SUN:MOON;});
+
+/* полдень и полночь: стрелки на 12, а время суток разное */
+(function(){
+  var T24=720,c=new Clock(document.getElementById("noonClock"),{T:0,anim:true}),sky=document.getElementById("noonSky");
+  Array.prototype.forEach.call(c.svg.querySelectorAll(".hand-anim"),function(g){g.style.transition="transform 2.4s cubic-bezier(.45,0,.25,1)";});
+  var nb=document.getElementById("noonBtn"),mb=document.getElementById("midBtn");
+  function show(){document.getElementById("noonDigital").textContent=fmt24(T24);document.getElementById("noonWords").textContent=T24===720?"полдень · 12 часов дня":"полночь · 12 часов ночи";
+    setSky(sky,T24);nb.className=T24===720?"":"ghost";mb.className=T24===0?"":"ghost";}
+  function to(t){if(t===T24)return;c.set(c.T+720);T24=t;show();beep(true);} /* стрелки делают полный круг: прошло 12 часов */
+  nb.addEventListener("click",function(){to(720);});mb.addEventListener("click",function(){to(0);});
+  show();
+})();
+
+/* тренажёр «Сутки на часах»: два круга стрелок — 24 часа */
+(function(){
+  var half=0,prev=0,d=document.getElementById("dayDigital"),w=document.getElementById("dayWords"),sky=document.getElementById("daySky"),mk=document.getElementById("dayMark"),strip=document.getElementById("dayStrip");
+  [[0,"0<br>полночь"],[360,"6"],[720,"12<br>полдень"],[1080,"18"],[1440,"24<br>полночь"]].forEach(function(x){var t=document.createElement("span");t.className="tk";t.style.left=(x[0]/1440*100)+"%";t.innerHTML=x[1];strip.appendChild(t);});
+  function T24(){return half*720+c.T;}
+  function upd(){var t=T24();d.textContent=fmt24(t);w.textContent=words24(t);setSky(sky,t);mk.style.left=(t/1440*100)+"%";}
+  var c=new Clock(document.getElementById("dayClock"),{T:0,drag:true,minutes:true,onChange:function(T){var dd=T-prev;if(dd<-360||dd>360)half^=1;prev=T;upd();}});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-q]"),function(b){b.addEventListener("click",function(){var q=+b.getAttribute("data-q");half=q>=720?1:0;prev=q%720;c.set(q%720);upd();});});
+  upd();
+})();
+
 /* big clock slide: the child sets the hands, then gets a verdict */
 (function(){
   var R=[180,390,555,705,140,470,5,275],i=0,score=0,tried=false,solved=false,clock;
@@ -432,9 +598,31 @@ var DATA={
        {t:260,text:"Кружок рисования начинается в 4 часа 20 минут."},{t:570,text:"Пора спать — половина десятого."}],
   read:[{t:180,o:[180,15,720]},{t:390,o:[330,390,450]},{t:555,o:[195,555,585]},
         {t:705,o:[705,585,660]},{t:145,o:[325,145,205]},{t:350,o:[350,610,410]}],
+  ampm:[{t:60,text:"Ночь. За окном темно, все крепко спят.",o:[60,780]},
+        {t:780,text:"Уроки закончились. Дети обедают в столовой.",o:[60,780]},
+        {t:720,text:"Солнце выше всего. Прошла половина дня.",o:[720,0]},
+        {t:0,text:"Середина ночи. Начинаются новые сутки.",o:[720,0]},
+        {t:900,text:"Светит солнце. Аня идёт с кружка домой.",o:[180,900]},
+        {t:120,text:"Темно. Петя проснулся от лая собаки.",o:[840,120]},
+        {t:1080,text:"Вечер. Папа пришёл с работы.",o:[360,1080]},
+        {t:420,text:"Утро. Мама будит детей в школу.",o:[420,1140]}],
+  say:[{t:780,o:["1 час дня","1 час ночи","3 часа дня"],a:0},
+       {t:60,o:["1 час дня","1 час ночи"],a:1},
+       {t:720,o:["полдень","полночь"],a:0},
+       {t:0,o:["полдень","полночь"],a:1},
+       {t:840,o:["2 часа ночи","4 часа дня","2 часа дня"],a:2},
+       {t:1140,o:["7 часов утра","7 часов вечера","9 часов вечера"],a:1},
+       {t:930,o:["3 часа 30 минут дня","5 часов 30 минут дня","3 часа 30 минут ночи"],a:0}],
+  set24:[{t:780},{t:900},{t:720},{t:0},{t:1110},{t:855},{t:1260}],
   pass:[{a:120,b:135,o:[3,15,30]},{a:300,b:330,o:[6,25,30]},{a:490,b:510,o:[20,10,4]},
         {a:80,b:120,o:[8,40,20]},{a:245,b:290,o:[45,9,50]}]
 };
+function why24(t,verb){ /* пояснение для заданий про сутки */
+  t=((t%1440)+1440)%1440;var h=Math.floor(t/60);
+  if(t===720)return "12:00 — полдень, середина дня.";
+  if(t===0)return "0:00 — полночь, начинаются новые сутки.";
+  if(t>720)return fmt24(t)+" — "+words24(t)+": "+(verb==="minus"?h+" − 12 = "+(h-12):(h-12)+" + 12 = "+h)+".";
+  return fmt24(t)+" — "+words24(t)+". До полудня к числу на часах ничего не прибавляем.";}
 function initTask(sec){
   var kind=sec.getAttribute("data-task"),R=DATA[kind],i=0,score=0,done=false;
   var slot=sec.querySelector("[data-slot]"),fb=sec.querySelector("[data-fb]"),stars=sec.querySelector("[data-stars]"),
@@ -448,6 +636,15 @@ function initTask(sec){
     if(kind==="set"){
       text.textContent=r.text;sec.querySelector("[data-target]").textContent=fmt(r.t);
       clock=new Clock(slot,{T:600,drag:true});
+    }else if(kind==="ampm"){
+      text.textContent=r.text;clock=new Clock(slot,{T:r.t%720});
+      buildOpts(r.o.map(function(v){return {label:fmt24(v),ok:v===r.t};}),function(){return why24(r.t,"plus");},"Пока нет. Подумай: сейчас день или ночь?");
+    }else if(kind==="say"){
+      sec.querySelector("[data-target]").textContent=fmt24(r.t);clock=new Clock(slot,{T:r.t%720});
+      buildOpts(r.o.map(function(v,k){return {label:v,ok:k===r.a,sm:true};}),function(){return why24(r.t,"minus");},"Пока нет. Если часов больше 12 — это день или вечер: отними 12.");
+    }else if(kind==="set24"){
+      text.textContent="Поставь стрелки так, чтобы часы показывали:";sec.querySelector("[data-target]").textContent=fmt24(r.t);
+      clock=new Clock(slot,{T:600,drag:true});
     }else if(kind==="read"){
       clock=new Clock(slot,{T:r.t});buildOpts(r.o.map(function(v){return {label:fmt(v),ok:v===r.t};}),function(){return "Это "+fmt(r.t)+" — "+words(r.t).split(" · ")[0]+".";});
     }else{
@@ -456,18 +653,24 @@ function initTask(sec){
       buildOpts(r.o.map(function(v){return {label:v+" мин",ok:v===r.b-r.a};}),function(){return "Считаем пятёрками: прошло "+(r.b-r.a)+" минут.";});
     }
   }
-  function buildOpts(list,explain){
+  function buildOpts(list,explain,miss){
     opts.innerHTML="";
-    list.forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o.label;
+    list.forEach(function(o){var b=document.createElement("button");b.className="opt"+(o.sm?" sm":"");b.textContent=o.label;
       b.addEventListener("click",function(){
         if(o.ok){b.classList.add("right");Array.prototype.forEach.call(opts.children,function(x){x.disabled=true;});
           win(PRAISE[(i+score)%PRAISE.length]+" "+explain());}
-        else{b.classList.add("wrong");b.disabled=true;done=true;say(false,"Пока нет. Посмотри ещё раз на стрелки.");}
+        else{b.classList.add("wrong");b.disabled=true;done=true;say(false,miss||"Пока нет. Посмотри ещё раз на стрелки.");}
       });opts.appendChild(b);});
   }
   var check=sec.querySelector("[data-check]");
   if(check)check.addEventListener("click",function(){
     var r=R[i],T=clock.T%720,t=r.t%720;
+    if(kind==="set24"){
+      var h=Math.floor(r.t/60),h12=h%12||12;
+      if(T===t){win(PRAISE[(i+score)%PRAISE.length]+" "+(r.t===0||r.t===720?"В полдень и в полночь обе стрелки смотрят на 12.":why24(r.t,"minus")));return;}
+      var okM=T%60===t%60,okH=Math.floor(T/60)===Math.floor(t/60);done=true;
+      var conv=h>12?"На циферблате нет числа "+h+": "+h+" − 12 = "+h12+". ":h===12?"12 часов — короткая стрелка у 12. ":h===0?"Полночь — короткая стрелка у 12. ":"";
+      say(false,okM?conv+"Минуты верные. Проверь короткую стрелку.":okH?"Час верный. Проверь длинную стрелку.":conv+"Короткая стрелка — у числа "+h12+".");return;}
     if(T===t){win(PRAISE[(i+score)%PRAISE.length]+" На часах "+fmt(r.t)+".");}
     else{var hm=T%60===t%60,hh=Math.floor(T/60)===Math.floor(t/60);done=true;
       say(false,hm?"Минуты верные. Проверь короткую стрелку.":hh?"Час верный. Проверь длинную стрелку.":"Пока нет. Сейчас на часах "+fmt(T)+".");}
